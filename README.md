@@ -26,3 +26,7 @@ As a general rule of thumb, type your sentences into the program in all lower ca
 All the dictionaries are stored as simple csv files, named after the language they represent. 
 
 The similar word search ranks its options based on the size of the longest common substring between itself and the word its being compared with. I went with this method just because, rather than correcting for typos, the statistic should measure how similarly two words are constructed. This helps most notably with compound words, but also will always catch possessives, prefixed/affixed words, etc.
+
+# Limitations
+
+This is a very simple implementation of a translator!! It makes no account for syntax and is fundamentally just a word for word cipher. Shake up the word ordering and learn some linguistics if you want to augment this tool’s very transliterated sentences.
