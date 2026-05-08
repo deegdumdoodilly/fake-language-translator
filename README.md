@@ -1,5 +1,5 @@
 # fake-language-translator
-A little python script to help you make up a language
+A little python script to help you make up a language. Americans will do literally anything besides learn Spanish.
 
 # Installation 
 Runs on any modern python, which you can install here: https://www.python.org/downloads/ 
@@ -29,4 +29,4 @@ The similar word search ranks its options based on the size of the longest commo
 
 # Limitations
 
-This is a very simple implementation of a translator!! It makes no account for syntax and is fundamentally just a word for word cipher. Shake up the word ordering and learn some linguistics if you want to augment this tool’s very transliterated sentences.
+This is a very simple implementation of a translator!! It makes no account for syntax or homographs and is fundamentally just a word for word cipher. Shake up the word ordering and learn some linguistics if you want to augment this tool’s very transliterated sentences.

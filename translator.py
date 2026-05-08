@@ -50,8 +50,11 @@ def readDictIntoMemory(dictPath): # Return true if switched successfully
     try:
         with open(dictPath, "r") as file:
             for line in file:
-                splitLines = line.split(",")
-                translationDict[splitLines[0]] = splitLines[1].rstrip("\n")
+                try:
+                    splitLines = line.split(",")
+                    translationDict[splitLines[0]] = splitLines[1].rstrip("\n")
+                except:
+                    pass
         return True
     except IOError:
         inp = input("Could not find an existing language with that name, would you like to create one? (y/n): ")
@@ -67,6 +70,7 @@ print("Type a sentence (case sensitive!) to translate it into your fictional lan
        "!list - View your dictionary\n" \
        "!delete [word] - removes a word from your dictionary\n" \
        "!language [language] - changes to a specified language\n" \
+       "!detranslate [sentence] - reverses the translation process on the given sentence\n" \
        "!quit - exits the program")
 language = input("Start by selecting your language: ")
 while not readDictIntoMemory(language + ".csv"):
@@ -96,30 +100,66 @@ while True:
     elif len(inp) > 10 and inp[:10] == "!language ":
         language = inp[10:].strip()
         readDictIntoMemory(language + ".csv")
+    elif len(inp) > 13 and inp[:13] == "!detranslate ":
+        words = inp[13:].split(" ")
+        detranslatedSentence = ""
+        for word in words:
+            word = word.strip()
+            detranslations = []
+            for original, translation in translationDict.items():
+                if word == translation:
+                    detranslations.append(original)
+            if len(detranslations) == 0:
+                detranslatedSentence += "[unknown] "
+            elif len(detranslations) == 1:
+                detranslatedSentence += detranslations[0] + " "
+            else:
+                detranslatedSentence += "("
+                for detranslation in detranslations:
+                    detranslatedSentence += detranslation + "/"
+                detranslatedSentence = detranslatedSentence[:-1] + ") "
+        detranslatedSentence = detranslatedSentence[:-1]
+        print("\"" + detranslatedSentence + "\"")
     else:
         words = inp.split(" ")
         translatedSentence = ""
         cancel = False
         for word in words:
+            word = word.strip()
             if word not in translationDict.keys():
-                message = "'" + word + "' does not yet have a translation. Provide one now (case sensitive) or type !ignore or !cancel."
-                similarWords = getSimilarWords(word, translationDict.keys())
-                if len(similarWords) > 0:
-                    message += " Here's some similar existing words and their translations:"
-                    for similarWord in similarWords:
-                        message += "\n'" + similarWord[0] + "' (" + translationDict[similarWord[0]] + ")"
-                print(message)
-                translation = input(word + " = ").strip()
-                if translation == "!ignore":
-                    translatedSentence = "[ignored word] "
-                    continue
-                elif translation == "!cancel":
-                    cancel = True
-                    break
-                translationDict[word] = translation
-                with open(language + ".csv", "a") as file:
-                    file.write("\n" + word + "," + translation)
-                print("Added '" + translation + "' to dictionary, as the definition of the word '" + word + "'")
+                translation = ""
+                while translation == "":
+                    message = "'" + word + "' does not yet have a translation. Provide one now (case sensitive) or type !ignore or !cancel."
+                    similarWords = getSimilarWords(word, translationDict.keys())
+                    if len(similarWords) > 0:
+                        message += " Here's some similar existing words and their translations:"
+                        for similarWord in similarWords:
+                            message += "\n'" + similarWord[0] + "' (" + translationDict[similarWord[0]] + ")"
+                    print(message)
+                    translation = input(word + " = ").strip()
+                    if translation == "!ignore":
+                        translatedSentence += "[ignored word] "
+                        continue
+                    elif translation == "!cancel":
+                        cancel = True
+                        break
+                    # Check if it already exists
+                    existingWord = ""
+                    for potentialExistingWord, existingTranslation in translationDict.items():
+                        if translation == existingTranslation:
+                            existingWord = potentialExistingWord
+                            break
+                    if existingWord != "":    
+                        yesno = input("A word with this translation already exists (" + existingWord + "). Proceed? (y/n): ")
+                        while yesno.lower() not in ("y", "yes", "n", "no"):
+                            yesno = input("Please answer y(es) or n(o): ")
+                        if yesno in ("n", "no"):
+                            translation = ""
+                            continue
+                    translationDict[word] = translation
+                    with open(language + ".csv", "a") as file:
+                        file.write("\n" + word + "," + translation)
+                    print("Added '" + translation + "' to dictionary, as the definition of the word '" + word + "'")
             translatedSentence += translationDict[word] + " "
         if not cancel:
             translatedSentence = translatedSentence[:-1]
